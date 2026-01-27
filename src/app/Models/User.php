@@ -6,11 +6,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
+use Laravel\Sanctum\HasApiTokens;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<\Database\Factories\UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, HasApiTokens;
 
     /**
      * The attributes that are mass assignable.
@@ -21,6 +22,7 @@ class User extends Authenticatable
         'name',
         'email',
         'password',
+        'role_id',
     ];
 
     /**
@@ -44,5 +46,37 @@ class User extends Authenticatable
             'email_verified_at' => 'datetime',
             'password' => 'hashed',
         ];
+    }
+    /**
+     * Roles
+     */
+    public function role()
+    {
+        return $this->belongsTo(Role::class);
+    }
+
+    /**
+     * Accessor: role_name
+     * Dostepny jako $user->role_name
+     */
+    public function getRoleNameAttribute(): ?string
+    {
+        return $this->role?->name;
+    }
+
+public function classesTeaching() {
+        return $this->hasMany(ClassModel::class, 'teacher_id');
+    }
+
+    public function classesAttending() {
+        return $this->belongsToMany(ClassModel::class, 'class_student', 'student_id', 'class_id');
+    }
+
+    public function grades() {
+        return $this->hasMany(Grade::class, 'student_id');
+    }
+
+    public function gradesGiven() {
+        return $this->hasMany(Grade::class, 'teacher_id');
     }
 }
