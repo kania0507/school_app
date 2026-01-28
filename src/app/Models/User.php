@@ -7,6 +7,8 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 use Laravel\Sanctum\HasApiTokens;
+use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 
 class User extends Authenticatable
 {
@@ -64,19 +66,58 @@ class User extends Authenticatable
         return $this->role?->name;
     }
 
-public function classesTeaching() {
-        return $this->hasMany(ClassModel::class, 'teacher_id');
+    // Klasy, do których należy student
+    public function classes(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            ClassModel::class,
+            'class_student',
+            'student_id',
+            'class_id'
+        );
     }
 
-    public function classesAttending() {
-        return $this->belongsToMany(ClassModel::class, 'class_student', 'student_id', 'class_id');
+    // Przedmioty, których uczy nauczyciel
+    public function subjects(): BelongsToMany
+    {
+        return $this->belongsToMany(
+            Subject::class,
+            'subject_teacher',
+            'teacher_id',
+            'subject_id'
+        );
     }
 
-    public function grades() {
-        return $this->hasMany(Grade::class, 'student_id');
+// Oceny otrzymane przez studenta
+public function receivedGrades(): HasMany
+{
+    return $this->hasMany(Grade::class, 'student_id');
+}
+
+// Oceny wystawione przez nauczyciela
+public function givenGrades(): HasMany
+{
+    return $this->hasMany(Grade::class, 'teacher_id');
+}
+
+
+     /* =======================
+     |  HELPERY RÓL (SECURITY)
+     ======================= */
+
+    public function isAdmin(): bool
+    {
+        return $this->role?->name === 'admin';
     }
 
-    public function gradesGiven() {
-        return $this->hasMany(Grade::class, 'teacher_id');
+    public function isTeacher(): bool
+    {
+        return $this->role?->name === 'teacher';
     }
+
+    public function isStudent(): bool
+    {
+        return $this->role?->name === 'student';
+    }
+
 }

@@ -13,10 +13,10 @@ class RoleSeeder extends Seeder
      */
     public function run(): void
     {
-        foreach (['admin', 'teacher', 'student'] as $role) {
-        	DB::table('roles')->insertOrIgnore([
-            'name' => $role,
-        	]);
-    	}
+         DB::table('roles')->insert([
+            ['name' => 'admin'],
+            ['name' => 'teacher'],
+            ['name' => 'student'],
+        ]);
     }
 }

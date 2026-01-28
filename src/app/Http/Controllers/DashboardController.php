@@ -1,32 +1,60 @@
 <?php
+
 namespace App\Http\Controllers;
-// use App\Models\ClassModel;
-// use App\Models\Grade;
+
 use Illuminate\Support\Facades\Auth;
 use Inertia\Inertia;
 
-class DashboardController extends Controller {
-    public function index() {
+class DashboardController extends Controller
+{
+    public function index()
+    {
         $user = Auth::user();
-        $data = [];
-        
-        $data['users_count'] = \App\Models\User::count();
-        /*
-        if ($user->role->name === 'admin') {
-            $data['users_count'] = \App\Models\User::count();
-            $data['classes_count'] = ClassModel::count();
-        } elseif ($user->role->name === 'teacher') {
-            $data['my_classes'] = ClassModel::where('teacher_id', $user->id)->with('students')->get();
-            $data['grades_given'] = Grade::where('teacher_id', $user->id)->get();
-        } else { // student
-            $data['my_grades'] = Grade::where('student_id', $user->id)->get();
+
+        // === GRADES ===
+        if ($user->isStudent()) {
+            $grades = $user->receivedGrades();
+        } elseif ($user->isTeacher()) {
+            $grades = $user->givenGrades();
+        } else {
+            // admin
+            $grades = \App\Models\Grade::query();
         }
-        */
+
+        $data = [
+            'grades' => $grades
+                ->with([
+                    'subject:id,name',
+                    'class:id,name',
+                    'teacher:id,name',
+                    'student:id,name',
+                ])
+                ->select(
+                    'id',
+                    'student_id',
+                    'teacher_id',
+                    'class_id',
+                    'subject_id',
+                    'grade',
+                    'comment',
+                    'created_at'
+                )
+                ->latest()
+                ->limit(50)
+                ->get(),
+
+            'classes' => $user->isStudent()
+                ? $user->classes()->select('classes.id', 'classes.name')->get()
+                : collect(),
+
+            'teaching_classes' => $user->isTeacher()
+                ? $user->subjects()->select('subjects.id', 'subjects.name')->get()
+                : collect(),
+        ];
 
         return Inertia::render('Dashboard', [
-            'user' => $user,
-            'data' => $data
+            'data' => $data,
+            'userRole' => $user->role_name,
         ]);
-
     }
 }

@@ -14,21 +14,21 @@ class UserSeeder extends Seeder
             'name' => 'Admin User',
             'email' => 'admin@example.com',
             'password' => Hash::make('password123'),
-            'role' => 'admin',
+            'role_id' => 1,
         ]);
 
         User::create([
             'name' => 'Teacher User',
             'email' => 'teacher@example.com',
             'password' => Hash::make('password123'),
-            'role' => 'teacher',
+            'role_id' => 2,
         ]);
 
         User::create([
             'name' => 'Student User',
             'email' => 'student@example.com',
             'password' => Hash::make('password123'),
-            'role' => 'student',
+            'role_id' => 3,
         ]);
     }
 }
