@@ -5,6 +5,7 @@ use App\Http\Controllers\GradeController;
 use App\Http\Controllers\ProfileController;
 use Illuminate\Foundation\Application;
 use Illuminate\Support\Facades\Route;
+use App\Http\Controllers\ClassController;
 use Inertia\Inertia;
 
 /*
@@ -39,6 +40,9 @@ Route::middleware(['auth'])->group(function () {
     // Grades CRUD (Policy chroni dostęp)
     Route::resource('grades', GradeController::class)
         ->except(['show']);
+
+Route::get('/classes/{class}/students', [ClassController::class, 'students'])->name('classes.students');;
+    Route::get('/classes/{class}/subjects', [ClassController::class, 'subjects'])->name('classes.students');;
 
     // Profile (Laravel Breeze / Jetstream standard)
     Route::get('/profile', [ProfileController::class, 'edit'])
