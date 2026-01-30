@@ -46,18 +46,26 @@ class GradePolicy
     /**
      * Determine whether the user can update the model.
      */
-    public function update(User $user, Grade $grade): bool
-    {
-        return $user->id === $grade->teacher_id;
-    }
+public function update(User $user, Grade $grade): bool
+{
+    return match ($user->role_name) {
+        'admin'   => true,
+        'teacher' => $grade->teacher_id === $user->id,
+        default   => false,
+    };
+}
 
     /**
      * Determine whether the user can delete the model.
      */
-    public function delete(User $user, Grade $grade): bool
-    {
-        return $user->id === $grade->teacher_id;
-    }
+public function delete(User $user, Grade $grade): bool
+{
+    return match ($user->role_name) {
+        'admin'   => true,
+        'teacher' => $grade->teacher_id === $user->id,
+        default   => false,
+    };
+}
 
     /**
      * Determine whether the user can restore the model.

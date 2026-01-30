@@ -100,6 +100,10 @@ public function givenGrades(): HasMany
     return $this->hasMany(Grade::class, 'teacher_id');
 }
 
+public function teachingAssignments()
+{
+    return $this->hasMany(TeachingAssignment::class, 'teacher_id');
+}
 
      /* =======================
      |  HELPERY RÓL (SECURITY)

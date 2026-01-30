@@ -34,6 +34,7 @@ class ClassController extends Controller
                 $q->where('users.id', $teacher->id)
             )
             ->select('subjects.id', 'subjects.name')
+	    ->orderBy('name')
             ->get();
     }
 }

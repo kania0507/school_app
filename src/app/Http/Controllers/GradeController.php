@@ -1,8 +1,14 @@
 <?php
+
 namespace App\Http\Controllers;
 
+use App\Models\Grade;
+use App\Models\User;
+use App\Models\Subject;
+use App\Models\ClassModel;
 use App\Http\Requests\StoreGradeRequest;
 use App\Http\Requests\UpdateGradeRequest;
+use Inertia\Inertia;
 
 class GradeController extends Controller
 {
@@ -16,30 +22,25 @@ class GradeController extends Controller
         $user = auth()->user();
 
         $grades = Grade::query()
-            ->when($user->hasRole('teacher'), fn ($q) =>
-                $q->where('teacher_id', $user->id)
-            )
-            ->when($user->hasRole('student'), fn ($q) =>
-                $q->where('student_id', $user->id)
-            )
+            ->when($user->role === 'teacher', function ($q) use ($user) {
+                $q->where('teacher_id', $user->id);
+            })
+            ->when($user->role === 'student', function ($q) use ($user) {
+                $q->where('student_id', $user->id);
+            })
             ->with(['student', 'subject', 'class'])
             ->get();
 
         return Inertia::render('Grades/Index', [
-            'grades' => $grades
+            'grades' => $grades,
         ]);
     }
 
     public function create()
     {
-        $user = auth()->user();
-
         return Inertia::render('Grades/Create', [
-            'students' => User::role('student')->get(),
-            'subjects' => Subject::whereHas('teachers', fn ($q) =>
-                $q->where('users.id', $user->id)
-            )->get(),
-            'classes' => ClassModel::all(),
+            'students' => User::where('role', 'student')->get(),
+            'classes'  => ClassModel::all(),
         ]);
     }
 
@@ -55,15 +56,15 @@ class GradeController extends Controller
             ->with('success', 'Ocena dodana');
     }
 
-    public function edit(Grade $grade)
-    {
-        return Inertia::render('Grades/Edit', [
-            'grade' => $grade,
-            'students' => User::role('student')->get(),
-            'subjects' => Subject::all(),
-            'classes' => ClassModel::all(),
-        ]);
-    }
+public function edit(Grade $grade)
+{
+    $grade->load(['student', 'subject', 'class']);
+
+    return Inertia::render('Grades/Edit', [
+        'grade' => $grade,
+    ]);
+}
+
 
     public function update(UpdateGradeRequest $request, Grade $grade)
     {

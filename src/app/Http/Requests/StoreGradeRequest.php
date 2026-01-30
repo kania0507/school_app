@@ -1,13 +1,16 @@
 <?php
+
 namespace App\Http\Requests;
 
 use Illuminate\Foundation\Http\FormRequest;
+use App\Models\TeachingAssignment;
+use App\Models\User;
 
 class StoreGradeRequest extends FormRequest
 {
     public function authorize(): bool
     {
-        return auth()->user()?->hasRole('teacher');
+        return auth()->check() && auth()->user()->role === 'teacher';
     }
 
     public function rules(): array
@@ -21,20 +24,22 @@ class StoreGradeRequest extends FormRequest
         ];
     }
 
-    public function withValidator($validator)
+    public function withValidator($validator): void
     {
         $validator->after(function ($validator) {
-            $teacher = auth()->user();
+            $teacher = $this->user();
 
-            /** Czy teacher uczy tego przedmiotu */
-            $teachesSubject = $teacher->subjects()
-                ->where('subjects.id', $this->subject_id)
-                ->exists();
+            /** Czy teacher uczy tego przedmiotu W TEJ KLASIE */
+            $assignmentExists = TeachingAssignment::where([
+                'teacher_id' => $teacher->id,
+                'class_id'   => $this->class_id,
+                'subject_id' => $this->subject_id,
+            ])->exists();
 
-            if (! $teachesSubject) {
+            if (! $assignmentExists) {
                 $validator->errors()->add(
                     'subject_id',
-                    'Nie uczysz tego przedmiotu.'
+                    'Nie uczysz tego przedmiotu w tej klasie.'
                 );
             }
 

@@ -26,4 +26,9 @@ class ClassModel extends Model {
         return $this->hasMany(Grade::class);
     }
 
+    public function teachingAssignments()
+    {
+        return $this->hasMany(TeachingAssignment::class, 'class_id');
+    }
+
 }
