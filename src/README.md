@@ -1,27 +1,27 @@
-# 🎓 School Grades Management System
+# School Grades Management System
 
 A web application for managing school grades with role-based access control.
 Built with Laravel, Vue 3, Inertia.js and Docker.
 
 ---
 
-## ✨ Features
+## Features
 
-- 👩‍🏫 Teachers can:
+- Teachers can:
   - view their teaching classes and subjects
   - add grades only for their students
   - edit/delete only their own grades
 
-- 🎓 Students can:
+- Students can:
   - view only their own grades
 
-- 🛡 Admin can:
+-  Admin can:
   - access all data
   - manage system entities (future extension)
 
 ---
 
-## 🧱 Tech Stack
+## Tech Stack
 
 ### Backend
 - Laravel 11
@@ -42,27 +42,27 @@ Built with Laravel, Vue 3, Inertia.js and Docker.
 
 ---
 
-## 🔐 Security (OWASP-aligned)
+## Security (OWASP-aligned)
 
 This application follows OWASP best practices:
 
-- ✅ Authentication & Authorization
+- Authentication & Authorization
   - Laravel Breeze
   - Policies (`GradePolicy`, `ClassPolicy`)
-- ✅ Server-side validation
+- Server-side validation
   - `FormRequest` (`StoreGradeRequest`, `UpdateGradeRequest`)
-- ✅ Mass assignment protection
-- ✅ Role-based access control
-- ✅ No trust in frontend data
-- ✅ CSRF protection
-- ✅ Route model binding + authorization
+- Mass assignment protection
+- Role-based access control
+- No trust in frontend data
+- CSRF protection
+- Route model binding + authorization
 
 Business rules (e.g. teacher teaches subject, student belongs to class)
 are enforced **on backend level**, not in Vue.
 
 ---
 
-## 🚀 Getting Started (Docker)
+## Getting Started (Docker)
 
 ```bash
 git clone https://github.com/your-repo/school-grades.git
